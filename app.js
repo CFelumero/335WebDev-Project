@@ -8,6 +8,7 @@ var passport = require('passport');
 var LocalStrategy = require('passport-local').Strategy;
 const pool = require('./database/db'); // Import the database connection pool
 
+
 passport.use(new LocalStrategy({
     usernameField: 'username',
     passwordField: 'password'
@@ -21,7 +22,7 @@ passport.use(new LocalStrategy({
                 console.log("SQL error");
                 return done(err);
             }
-            if (result.rows.length > 0) {
+            if (result.rows.length > 0) { // IF username exists, check if the password matches
                 let matched = bcrypt.compareSync(password, result.rows[0].password_hash);
                 
                 if (matched) {
@@ -60,6 +61,7 @@ passport.deserializeUser(function (id, done) {
 var indexRouter = require('./routes/index');
 var usersRouter = require('./routes/users');
 var authenticationRouter = require('./routes/authentication');
+var gameRouter = require('./routes/game');
 
 var app = express();
 
@@ -81,5 +83,6 @@ app.use(express.static(path.join(__dirname, 'public')));
 app.use('/', indexRouter);
 app.use('/users', usersRouter);
 app.use('/auth', authenticationRouter);
+app.use('/game', gameRouter);
 
 module.exports = app;

@@ -19,8 +19,9 @@ router.post('/signup', function (req, res, next) {
 
         return res.status(400).json({
             message: 'Invalid username or password'
-        })
+        });
     }
+    
     // search for the username in the database to check if it already exists
     pool.query('SELECT * FROM users WHERE username = $1',
         [username], function (err, result) {
@@ -54,15 +55,74 @@ router.post('/signup', function (req, res, next) {
         });
 });
 
-router.post('/login', passport.authenticate('local'), // Passport assigns the authenticated user to req.user and establishes a session for the user.
-    function (req, res) {
-        return res.status(200).json({
+function calculateDuration(req, res, next) {
+    if (req.session.gameStartTime > 0) {
+        const duration = Date.now() - req.session.gameStartTime;
+        req.gameDuration = duration; // Don't want to store the duration in the session since it could be lost.
+    } else {
+        return res.status(400).json({
+            message: 'Game has not started yet'
+        });
+    }
+    next();
+}
+
+router.post('/login', calculateDuration, passport.authenticate('local'),
+    function (req, res, next) {
+        pool.query('INSERT INTO login_attempts (user_id, duration_ms) VALUES ($1, $2)',
+        [req.user.id, req.gameDuration], function (err, result) {
+            if (err) {
+                console.log("Unable to query INSERT");
+                return next(err);
+            }
+
+            return res.status(200).json({
+                message: 'Login successful',
+                user: {
+                    id: req.user.id,
+                    username: req.user.username
+                },
+                duration: req.gameDuration
+            });
+        });
+});
+
+// Allows the results page to identify the currently logged-in user.
+router.get('/session', function (req, res, next) { // Get the current session information to check if the user is authenticated
+    if (req.isAuthenticated()) { // Check if the user is authenticated through their session without checking the password again
+        return  res.status(200).json({
+            message: 'User is authenticated',
             user: {
                 id: req.user.id,
                 username: req.user.username
             }
         });
+    }else {
+        return res.status(401).json({
+            message: 'User is not authenticated'
+        }); 
+    }
+});
+
+router.post('/logout', function (req, res, next) {
+    req.logout(function(err) {
+        if (err) {
+            return next(err);
+        }
+
+        req.session.destroy(function(err) { // Destroy the session on the server side
+            if (err) {
+                return next(err);
+            }
+
+            res.clearCookie('connect.sid');// Clear the session cookie on the client side
+
+            return res.status(200).json({
+                message: 'Logout successful'
+            });
+        });
     });
+});
 
 
 
