@@ -2,6 +2,7 @@ const express = require('express');
 const router = express.Router();
 const bcrypt = require('bcrypt');
 const pool = require('../database/db'); // Import the database connection pool
+const passport = require('passport');
 
 
 router.post('/signup', function (req, res, next) {
@@ -52,6 +53,16 @@ router.post('/signup', function (req, res, next) {
             });
         });
 });
+
+router.post('/login', passport.authenticate('local'), // Passport assigns the authenticated user to req.user and establishes a session for the user.
+    function (req, res) {
+        return res.status(200).json({
+            user: {
+                id: req.user.id,
+                username: req.user.username
+            }
+        });
+    });
 
 
 
