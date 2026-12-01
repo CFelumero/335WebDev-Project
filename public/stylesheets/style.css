@@ -6,3 +6,13 @@ body {
 a {
   color: #00B7FF;
 }
+
+/* message, nav and .menu copied from Node5-Authentication/public/stylesheets/style.css */
+#message {
+  color: red;
+}
+nav ul li {
+  display: inline;
+  list-style-type: none;
+}
+.menu {text-align: right;}
