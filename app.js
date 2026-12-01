@@ -14,8 +14,9 @@ passport.use(new LocalStrategy({
     passwordField: 'password'
 },
     function (username, password, done) {
-        // Query the database for the user with the given username
-        pool.query('SELECT * FROM users WHERE username = $1', [username],
+        // Accept usernames regardless of capitalization or accidental surrounding spaces.
+        const normalizedUsername = typeof username === 'string' ? username.trim() : '';
+        pool.query('SELECT * FROM users WHERE LOWER(username) = LOWER($1)', [normalizedUsername],
             function (err, result) {
 
             if(err) {
