@@ -6,7 +6,8 @@ const passport = require('passport');
 
 
 router.post('/signup', function (req, res, next) {
-    let username = req.body.username;
+    let username = req.body.username = typeof req.body.username === 'string'
+    ? req.body.username.trim() : '';
     let password = req.body.password;
 
     if(typeof username !== 'string' || 
@@ -23,7 +24,7 @@ router.post('/signup', function (req, res, next) {
     }
     
     // search for the username in the database to check if it already exists
-    pool.query('SELECT * FROM users WHERE username = $1',
+    pool.query('SELECT * FROM users WHERE LOWER(username) = LOWER($1)',
         [username], function (err, result) {
             if (err) {
                 console.log("Unable to query SELECT");
@@ -44,6 +45,13 @@ router.post('/signup', function (req, res, next) {
             pool.query('INSERT INTO users (username, password_hash) VALUES ($1, $2)',
             [username, hashedPassword], function(err, result){
                 if(err){
+                    // PostgreSQL error code 23505 indicates a unique violation, which means the username already exists in the database.
+                    // This can happen if two requests try to create the same username at the same time.
+                       if (err.code === '23505') {
+                        return res.status(409).json({
+                            message: 'Username already exists'
+                        });
+                    }
                     console.log("Unable to query INSERT");
                     return next(err);
                 }
@@ -56,6 +64,11 @@ router.post('/signup', function (req, res, next) {
 });
 
 function calculateDuration(req, res, next) {
+    if (req.isAuthenticated()) {
+        return res.status(400).json({
+            message: 'Already logged in'
+        });
+    }
     if (req.session.gameStartTime > 0) {
         const duration = Date.now() - req.session.gameStartTime;
         req.gameDuration = duration; // Don't want to store the duration in the session since it could be lost.

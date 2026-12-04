@@ -5,6 +5,10 @@ CREATE TABLE IF NOT EXISTS users (
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
 
+-- Prevent duplicate usernames regardless of capitalization.
+CREATE UNIQUE INDEX IF NOT EXISTS users_username_lower_idx
+ON users (LOWER(username));
+
 CREATE TABLE IF NOT EXISTS login_attempts (
     id SERIAL PRIMARY KEY,
     user_id INT NOT NULL REFERENCES users(id),

@@ -14,6 +14,14 @@ passport.use(new LocalStrategy({
     passwordField: 'password'
 },
     function (username, password, done) {
+        
+        // Reject passwords exceeding bcrypt's byte limit.
+        if (Buffer.byteLength(password, 'utf8') > 72) {
+            return done(null, false, {
+                message: 'Incorrect username or password.'
+            });
+        }
+
         // Accept usernames regardless of capitalization or accidental surrounding spaces.
         const normalizedUsername = typeof username === 'string' ? username.trim() : '';
         pool.query('SELECT * FROM users WHERE LOWER(username) = LOWER($1)', [normalizedUsername],
@@ -27,7 +35,10 @@ passport.use(new LocalStrategy({
                 let matched = bcrypt.compareSync(password, result.rows[0].password_hash);
                 
                 if (matched) {
-                    return done(null, result.rows[0]);
+                    return done(null,{
+                        id: result.rows[0].id,
+                        username: result.rows[0].username
+                    });
                 }
             }
             return done(null, false,{

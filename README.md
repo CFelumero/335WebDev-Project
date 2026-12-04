@@ -8,3 +8,15 @@ A website that turns signing up and logging in into a game. Users enter their cr
 -leaderboard
 -timers and score tracking
 -on win login stats
+
+# AI
+-Reviewed some of my backend code and provided solutions to potential bugs I hadn't considered. I decided to do this because I would like to keep the application hosted after the project is completed and ensure it remains secure and reliable.
+
+-Handled simultaneous signup attempts using the same username.
+-Prevented users from starting a game without logging out first(they could force reroute).
+-Removed unnecessary password hash exposure.
+-Added password length validation during login.
+-Fixed case-insensitive username validation and duplicate prevention.
+-Converted statistics and rankings from strings to integers.
+-Prevented repeated login submissions while authenticated.
+-Prevented players from resetting the game timer.
