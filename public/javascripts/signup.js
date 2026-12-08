@@ -46,11 +46,16 @@ const SignupComponent = () => {
       ) : (
         <>
           <h1 className="h3 mb-3 font-weight-normal">Create a new account</h1>
-          {/* maxLength 50 matches the username column in database/schema.sql */}
+          {/* In the login game you can only click lowercase letters and numbers,
+              so the pattern makes sure the account can actually be typed in later.
+              maxLength 50 matches the username column in database/schema.sql */}
           <input className="form-control" type="text" name="username" placeholder="User name" maxLength="50"
+                 pattern="[a-z0-9]+" title="Only lowercase letters and numbers"
                  value={formData.username} onChange={handleChange} required autoFocus />
           <input className="form-control" type="password" name="password" id="password" placeholder="Password"
+                 pattern="[a-z0-9]+" title="Only lowercase letters and numbers"
                  value={formData.password} onChange={handleChange} required />
+          <p className="text-muted">Use only lowercase letters and numbers.</p>
 
           <div className="checkbox mb-3">
             <label><input type="checkbox" onClick={showPassword} /> Show password</label>

@@ -16,3 +16,48 @@ nav ul li {
   list-style-type: none;
 }
 .menu {text-align: right;}
+
+/* ---------- Login game ---------- */
+
+/* Character buttons are styled like .square in Node1-React/client/styles.css */
+.char {
+  background: #fff;
+  border: 1px solid #999;
+  font-size: 24px;
+  font-weight: bold;
+  height: 50px;
+  width: 50px;
+  margin: 3px;
+  padding: 0;
+  text-align: center;
+  animation: float 2s ease-in-out infinite; /* makes the characters bob up and down */
+}
+.char:hover {
+  background: #e7f6ff;
+}
+/* every other button bobs at a different time so they don't all move together */
+.char:nth-child(odd) {
+  animation-delay: 1s;
+}
+
+/* keyframes = the steps of an animation: start, middle and end */
+@keyframes float {
+  0%   { transform: translateY(0); }
+  50%  { transform: translateY(-8px); }
+  100% { transform: translateY(0); }
+}
+
+.char-board {
+  max-width: 600px;
+  margin: 20px auto;
+}
+
+.timer {
+  font-size: 22px;
+  font-weight: bold;
+}
+
+/* outline the box the player is currently typing into */
+.active-field {
+  border: 3px solid #0d6efd !important;
+}
